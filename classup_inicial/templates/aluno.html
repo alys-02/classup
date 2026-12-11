@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Aluno | ClassUp</title>
+    <link rel="stylesheet" href="/static/aluno.css">
+
+<body>
+    <header class="topo">
+        <div class="topo-conteudo">
+            <a href="/" class="logo">Class<span>Up</span></a>
+
+            <nav class="navegacao">
+                <a href="/painel">Meu painel</a>
+                <a href="/contatos">Contatos</a>
+
+                <form class="sair-form" action="/logout" method="post">
+                    <button class="botao-sair" type="submit">Sair</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="boas-vindas">
+            <span class="etiqueta">Área do aluno</span>
+
+            <h1>Olá, {{ usuario.nome }}!</h1>
+
+            <p>
+                Acompanhe suas disciplinas, atividades e notas em um só lugar.
+            </p>
+
+            <div class="informacoes-aluno">
+                {% if aluno %}
+                    <div class="informacao">
+                        Turma:
+                        <strong>
+                            {% if aluno.turma %}
+                                {{ aluno.turma.nome }}
+                            {% else %}
+                                Não vinculada
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="informacao">
+                        Matrícula:
+                        <strong>{{ aluno.matricula }}</strong>
+                    </div>
+
+                    {% if aluno.turma and aluno.turma.ano %}
+                        <div class="informacao">
+                            Ano:
+                            <strong>{{ aluno.turma.ano }}</strong>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="resumo">
+            <div class="resumo-card">
+                <span>Disciplinas</span>
+                <strong>{{ disciplinas|length }}</strong>
+                <small>Disciplinas da sua turma</small>
+            </div>
+
+            <div class="resumo-card">
+                <span>Semestres configurados</span>
+                <strong>{{ quantidade_semestres }}</strong>
+                <small>Definidos pela administração</small>
+            </div>
+
+            <div class="resumo-card">
+                <span>Média do semestre</span>
+                <strong id="media-geral">—</strong>
+                <small id="media-geral-legenda">Selecione um semestre</small>
+            </div>
+        </section>
+
+        <section class="secao">
+            <div class="secao-cabecalho">
+                <h2>Minhas disciplinas</h2>
+
+                <label class="filtro-semestre">
+                    Semestre
+                    <select id="seletor-semestre">
+                        {% for semestre_num in range(1, quantidade_semestres + 1) %}
+                            <option value="{{ semestre_num }}">
+                                {{ semestre_num }}º semestre
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </div>
+
+            <div class="disciplinas" id="lista-disciplinas">
+                {% if disciplinas %}
+                    {% for disciplina in disciplinas %}
+                        <article class="disciplina-card" data-disciplina="{{ disciplina.id }}">
+                            <button
+                                class="disciplina-cabecalho"
+                                type="button"
+                                aria-expanded="false"
+                            >
+                                <span>
+                                    <span class="disciplina-nome">
+                                        {{ disciplina.nome }}
+                                    </span>
+
+                                    <span class="disciplina-professor">
+                                        Atividades e notas desta disciplina
+                                    </span>
+                                </span>
+
+                                <span class="disciplina-seta">⌄</span>
+                            </button>
+
+                            <div class="disciplina-conteudo">
+                                <div class="media-disciplina">
+                                    <span class="texto-media">
+                                        Média do semestre
+                                    </span>
+
+                                    <strong class="valor-media">—</strong>
+                                </div>
+
+                                <div class="lista-atividades">
+                                    {% set itens = atividades_por_disciplina.get(disciplina.id, []) %}
+
+                                    {% for item in itens %}
+                                        <div
+                                            class="atividade"
+                                            data-semestre="{{ item.atividade.semestre or 1 }}"
+                                            data-nota="{% if item.nota %}{{ item.nota.valor }}{% endif %}"
+                                        >
+                                            <h3>{{ item.atividade.titulo }}</h3>
+
+                                            {% if item.atividade.descricao %}
+                                                <p class="atividade-descricao">
+                                                    {{ item.atividade.descricao }}
+                                                </p>
+                                            {% endif %}
+
+                                            <div class="atividade-detalhes">
+                                                <span>
+                                                    {{ item.atividade.semestre or 1 }}º semestre
+                                                </span>
+
+                                                {% if item.atividade.prazo %}
+                                                    <span>
+                                                        Prazo: {{ item.atividade.prazo }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="nota">
+                                                {% if item.nota %}
+                                                    Nota:
+                                                    <strong>
+                                                        {{ "%.1f"|format(item.nota.valor) }}
+                                                    </strong>
+                                                {% else %}
+                                                    <span class="sem-nota">
+                                                        Nota ainda não lançada
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+
+                                    <p class="sem-atividade" hidden>
+                                        Não há atividades cadastradas para este semestre.
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="vazio">
+                        Você ainda não está vinculado a uma turma ou não possui disciplinas cadastradas.
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="secao">
+            <div class="secao-cabecalho">
+                <h2>Resumo das notas</h2>
+            </div>
+
+            <div class="tabela-notas">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Disciplina</th>
+                            <th>Semestre</th>
+                            <th>Média</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="corpo-tabela-notas">
+                        {% for disciplina in disciplinas %}
+                            <tr data-disciplina-nota="{{ disciplina.id }}">
+                                <td>
+                                    <strong>{{ disciplina.nome }}</strong>
+                                </td>
+                                <td class="tabela-semestre">1º semestre</td>
+                                <td class="tabela-media">—</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="rodape">
+            ClassUp — Aprenda. Organize. Conquiste.
+        </footer>
+    </main>
+
+    <script>
+        const seletorSemestre = document.getElementById("seletor-semestre");
+        const cardsDisciplinas = document.querySelectorAll(".disciplina-card");
+        const mediaGeral = document.getElementById("media-geral");
+        const legendaMediaGeral = document.getElementById("media-geral-legenda");
+
+        function formatarMedia(valor) {
+            if (valor === null || Number.isNaN(valor)) {
+                return "—";
+            }
+
+            return valor.toFixed(1);
+        }
+
+        function calcularMedia(notas) {
+            if (!notas.length) {
+                return null;
+            }
+
+            const soma = notas.reduce((total, nota) => total + nota, 0);
+            return soma / notas.length;
+        }
+
+        function atualizarPainel() {
+            const semestreSelecionado = Number(seletorSemestre.value);
+            const mediasGeralSemestre = [];
+
+            cardsDisciplinas.forEach(card => {
+                const atividades = card.querySelectorAll(".atividade");
+                const listaAtividades = card.querySelector(".lista-atividades");
+                const mensagemVazia = listaAtividades.querySelector(".sem-atividade");
+                const valorMedia = card.querySelector(".valor-media");
+
+                const notasSemestre = [];
+                let quantidadeAtividades = 0;
+
+                atividades.forEach(atividade => {
+                    const semestreAtividade = Number(atividade.dataset.semestre);
+                    const pertenceAoSemestre = semestreAtividade === semestreSelecionado;
+
+                    atividade.hidden = !pertenceAoSemestre;
+
+                    if (pertenceAoSemestre) {
+                        quantidadeAtividades++;
+
+                        const valorNota = atividade.dataset.nota;
+
+                        if (valorNota !== "") {
+                            const nota = Number(valorNota);
+
+                            if (!Number.isNaN(nota)) {
+                                notasSemestre.push(nota);
+                            }
+                        }
+                    }
+                });
+
+                mensagemVazia.hidden = quantidadeAtividades > 0;
+
+                const media = calcularMedia(notasSemestre);
+                valorMedia.textContent = formatarMedia(media);
+
+                if (media !== null) {
+                    mediasGeralSemestre.push(media);
+                }
+
+                const linhaTabela = document.querySelector(
+                    `[data-disciplina-nota="${card.dataset.disciplina}"]`
+                );
+
+                if (linhaTabela) {
+                    linhaTabela.querySelector(".tabela-semestre").textContent =
+                        `${semestreSelecionado}º semestre`;
+
+                    linhaTabela.querySelector(".tabela-media").textContent =
+                        formatarMedia(media);
+                }
+            });
+
+            const mediaGeralSemestre = calcularMedia(mediasGeralSemestre);
+
+            mediaGeral.textContent = formatarMedia(mediaGeralSemestre);
+            legendaMediaGeral.textContent =
+                `Média das disciplinas no ${semestreSelecionado}º semestre`;
+        }
+
+        cardsDisciplinas.forEach(card => {
+            const botao = card.querySelector(".disciplina-cabecalho");
+
+            botao.addEventListener("click", () => {
+                const aberta = card.classList.toggle("aberta");
+                botao.setAttribute("aria-expanded", aberta ? "true" : "false");
+            });
+        });
+
+        seletorSemestre.addEventListener("change", atualizarPainel);
+
+        atualizarPainel();
+    </script>
+</body>
+</html>

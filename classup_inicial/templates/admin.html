@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração | ClassUp</title>
+    <link rel="stylesheet" href="/static/adimin.css">
+</head>
+<body>
+
+<header class="topo">
+    <div class="logo">
+        <h1>Class<span>Up</span></h1>
+        <p>Painel administrativo</p>
+    </div>
+
+    <nav>
+        <a href="/">Início</a>
+        <a href="/contatos">Contatos</a>
+
+        <form action="/logout" method="post">
+            <button type="submit" class="btn-sair">Sair</button>
+        </form>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="boas-vindas">
+        <p class="subtitulo">PAINEL ADMINISTRATIVO</p>
+        <h2>Olá, {{ usuario.nome }}!</h2>
+        <p>Gerencie a estrutura escolar e os acessos do ClassUp.</p>
+    </section>
+
+    <section class="card configuracao">
+        <div class="card-titulo">
+            <h2>Configuração escolar</h2>
+            <p>Defina a quantidade de semestres para todo o sistema.</p>
+        </div>
+
+        <form action="/admin/configuracao" method="post" class="formulario">
+            <div class="campo">
+                <label for="quantidade_semestres">
+                    Quantidade de semestres
+                </label>
+
+                <input
+                    type="number"
+                    id="quantidade_semestres"
+                    name="quantidade_semestres"
+                    min="1"
+                    max="12"
+                    value="{{ quantidade_semestres }}"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Salvar configuração
+            </button>
+        </form>
+
+        <p class="aviso">
+            Esta configuração vale para todas as turmas, disciplinas e atividades.
+        </p>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Criar turma</h2>
+            <p>Cadastre uma nova turma escolar.</p>
+        </div>
+
+        <form action="/admin/turma" method="post" class="formulario">
+            <div class="campo">
+                <label for="nome_turma">Nome da turma</label>
+                <input
+                    type="text"
+                    id="nome_turma"
+                    name="nome"
+                    placeholder="Ex: 1º Agropecuária"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="ano_turma">Ano</label>
+                <input
+                    type="number"
+                    id="ano_turma"
+                    name="ano"
+                    min="2000"
+                    max="2100"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Criar turma
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Cadastrar aluno</h2>
+            <p>Crie uma conta de acesso para um estudante.</p>
+        </div>
+
+        <form action="/admin/aluno" method="post" class="formulario">
+            <div class="campo">
+                <label for="nome_aluno">Nome completo</label>
+                <input
+                    type="text"
+                    id="nome_aluno"
+                    name="nome"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="email_aluno">E-mail</label>
+                <input
+                    type="email"
+                    id="email_aluno"
+                    name="email"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="senha_aluno">Senha</label>
+                <input
+                    type="password"
+                    id="senha_aluno"
+                    name="senha"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="matricula_aluno">Matrícula</label>
+                <input
+                    type="text"
+                    id="matricula_aluno"
+                    name="matricula"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="turma_aluno">Turma</label>
+                <select
+                    id="turma_aluno"
+                    name="turma_id"
+                    required
+                >
+                    <option value="">Selecione uma turma</option>
+
+                    {% for turma in turmas %}
+                        <option value="{{ turma.id }}">
+                            {{ turma.nome }} - {{ turma.ano }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Cadastrar aluno
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Cadastrar professor</h2>
+            <p>Crie uma conta de acesso para um professor.</p>
+        </div>
+
+        <form action="/admin/professor" method="post" class="formulario">
+            <div class="campo">
+                <label for="nome_professor">Nome completo</label>
+                <input
+                    type="text"
+                    id="nome_professor"
+                    name="nome"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="email_professor">E-mail</label>
+                <input
+                    type="email"
+                    id="email_professor"
+                    name="email"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="senha_professor">Senha</label>
+                <input
+                    type="password"
+                    id="senha_professor"
+                    name="senha"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="telefone_professor">Telefone</label>
+                <input
+                    type="text"
+                    id="telefone_professor"
+                    name="telefone"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="especialidade_professor">Especialidade</label>
+                <input
+                    type="text"
+                    id="especialidade_professor"
+                    name="especialidade"
+                    placeholder="Ex: Matemática"
+                >
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Cadastrar professor
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Cadastrar disciplina</h2>
+            <p>Vincule uma disciplina a uma turma e a um professor.</p>
+        </div>
+
+        <form action="/admin/disciplina" method="post" class="formulario">
+            <div class="campo">
+                <label for="nome_disciplina">Nome da disciplina</label>
+                <input
+                    type="text"
+                    id="nome_disciplina"
+                    name="nome"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="carga_horaria">Carga horária</label>
+                <input
+                    type="number"
+                    id="carga_horaria"
+                    name="carga_horaria"
+                    min="0"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="turma_disciplina">Turma</label>
+                <select
+                    id="turma_disciplina"
+                    name="turma_id"
+                    required
+                >
+                    <option value="">Selecione uma turma</option>
+
+                    {% for turma in turmas %}
+                        <option value="{{ turma.id }}">
+                            {{ turma.nome }} - {{ turma.ano }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="professor_disciplina">Professor</label>
+                <select
+                    id="professor_disciplina"
+                    name="professor_id"
+                    required
+                >
+                    <option value="">Selecione um professor</option>
+
+                    {% for professor in professores %}
+                        <option value="{{ professor.id }}">
+                            {{ professor.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Cadastrar disciplina
+            </button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Turmas cadastradas</h2>
+            <p>Organização das turmas escolares.</p>
+        </div>
+
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Turma</th>
+                        <th>Ano</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for turma in turmas %}
+                        <tr>
+                            <td>{{ turma.nome }}</td>
+                            <td>{{ turma.ano }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2">Nenhuma turma cadastrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Alunos cadastrados</h2>
+            <p>Lista dos estudantes do sistema.</p>
+        </div>
+
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Matrícula</th>
+                        <th>E-mail</th>
+                        <th>Turma</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for aluno in alunos %}
+                        <tr>
+                            <td>{{ aluno.nome }}</td>
+                            <td>{{ aluno.matricula }}</td>
+                            <td>{{ aluno.email }}</td>
+                            <td>
+                                {% if aluno.turma %}
+                                    {{ aluno.turma.nome }}
+                                {% else %}
+                                    Não vinculada
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">Nenhum aluno cadastrado.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Professores cadastrados</h2>
+            <p>Lista dos professores do sistema.</p>
+        </div>
+
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Telefone</th>
+                        <th>Especialidade</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for professor in professores %}
+                        <tr>
+                            <td>{{ professor.nome }}</td>
+                            <td>{{ professor.email }}</td>
+                            <td>{{ professor.telefone or "Não informado" }}</td>
+                            <td>{{ professor.especialidade or "Não informada" }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">Nenhum professor cadastrado.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-titulo">
+            <h2>Disciplinas cadastradas</h2>
+            <p>Disciplinas vinculadas às turmas e aos professores.</p>
+        </div>
+
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Disciplina</th>
+                        <th>Carga horária</th>
+                        <th>Turma</th>
+                        <th>Professor</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for disciplina in disciplinas %}
+                        <tr>
+                            <td>{{ disciplina.nome }}</td>
+                            <td>{{ disciplina.carga_horaria }} h</td>
+                            <td>
+                                {% if disciplina.turma %}
+                                    {{ disciplina.turma.nome }}
+                                {% else %}
+                                    Não vinculada
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if disciplina.professor %}
+                                    {{ disciplina.professor.nome }}
+                                {% else %}
+                                    Não vinculado
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4">Nenhuma disciplina cadastrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer class="rodape">
+    <p>ClassUp © 2026 - Plataforma Escolar</p>
+</footer>
+
+</body>
+</html>

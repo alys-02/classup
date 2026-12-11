@@ -1,0 +1,12 @@
+fastapi==0.124.4
+uvicorn==0.33.0
+sqlalchemy==2.0.58
+sqlmodel==0.0.29
+jinja2==3.1.6
+python-multipart==0.0.20
+itsdangerous>=2.1.2
+
+#E-mail: admin@classup.local#
+#Senha: ClassUp123!#
+#python -m pip install -r requirements.txt#
+#uvicorn main:app --reload#
